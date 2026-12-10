@@ -5,6 +5,8 @@ import { Server } from 'socket.io';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import WebSocket from 'ws';
+import type { ForexTick, JoinRoomPayload } from '@shared/models';
+
 
 dotenv.config();
 
@@ -31,7 +33,7 @@ app.get('/api/health', (req, res) => {
 // WebSocket Connection Handler
 io.on('connection', (socket) => {
   console.log(`[Socket.io] Client connected: ${socket.id}`);
-  
+
   socket.on('disconnect', () => {
     console.log(`[Socket.io] Client disconnected: ${socket.id}`);
   });
@@ -52,11 +54,12 @@ finnhubWs.on('message', (data) => {
   if (parsed.type === 'trade' && parsed.data) {
     parsed.data.forEach((tick: any) => {
       // Emit to specific room (e.g., 'EUR_USD')
-      io.to(tick.s).emit('tick', {
+      const forexTick: ForexTick = {
         symbol: tick.s,
         price: tick.p,
         timestamp: tick.t
-      });
+      };
+      io.to(tick.s).emit('tick', forexTick);
     });
   }
 });
@@ -65,12 +68,12 @@ finnhubWs.on('message', (data) => {
 io.on('connection', (socket) => {
   console.log('Client connected');
 
-  socket.on('join_pair', (symbol: string) => {
+  socket.on('join_pair', ({ symbol }: JoinRoomPayload) => {
     socket.join(symbol);
     console.log(`Client joined room: ${symbol}`);
   });
 
-  socket.on('leave_pair', (symbol: string) => {
+  socket.on('leave_pair', ({ symbol }: JoinRoomPayload) => {
     socket.leave(symbol);
   });
 });
