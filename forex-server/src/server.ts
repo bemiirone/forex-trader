@@ -4,6 +4,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import WebSocket from 'ws';
 
 dotenv.config();
 
@@ -33,6 +34,44 @@ io.on('connection', (socket) => {
   
   socket.on('disconnect', () => {
     console.log(`[Socket.io] Client disconnected: ${socket.id}`);
+  });
+});
+
+// Connect to Free Forex API (Finnhub)
+const finnhubWs = new WebSocket('wss://ws.finnhub.io?token=' + process.env.FINNHUB_API_KEY);
+
+finnhubWs.on('open', () => {
+  // Subscribe to major forex pairs
+  finnhubWs.send(JSON.stringify({ type: 'subscribe', symbol: 'OANDA:EUR_USD' }));
+  finnhubWs.send(JSON.stringify({ type: 'subscribe', symbol: 'OANDA:GBP_USD' }));
+});
+
+// Proxy external data to internal Socket.io rooms
+finnhubWs.on('message', (data) => {
+  const parsed = JSON.parse(data.toString());
+  if (parsed.type === 'trade' && parsed.data) {
+    parsed.data.forEach((tick: any) => {
+      // Emit to specific room (e.g., 'EUR_USD')
+      io.to(tick.s).emit('tick', {
+        symbol: tick.s,
+        price: tick.p,
+        timestamp: tick.t
+      });
+    });
+  }
+});
+
+// Handle Frontend Connections
+io.on('connection', (socket) => {
+  console.log('Client connected');
+
+  socket.on('join_pair', (symbol: string) => {
+    socket.join(symbol);
+    console.log(`Client joined room: ${symbol}`);
+  });
+
+  socket.on('leave_pair', (symbol: string) => {
+    socket.leave(symbol);
   });
 });
 
