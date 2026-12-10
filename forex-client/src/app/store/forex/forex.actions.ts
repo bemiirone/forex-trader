@@ -1,0 +1,17 @@
+import { createAction, props } from '@ngrx/store';
+import { ForexTick } from '@shared/models';
+
+export const tickReceived = createAction(
+  '[Forex] Tick Received',
+  props<{ tick: ForexTick }>()
+);
+
+export const joinPair = createAction(
+  '[Forex] Join Pair',
+  props<{ symbol: string }>()
+);
+
+export const leavePair = createAction(
+  '[Forex] Leave Pair',
+  props<{ symbol: string }>()
+);
