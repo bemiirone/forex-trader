@@ -1,0 +1,36 @@
+# Shared dependencies
+node_modules/
+
+
+# Angular client
+forex-client/.angular/
+forex-client/dist/
+forex-client/coverage/
+forex-client/e2e/node_modules/
+
+# Server
+forex-server/dist/
+forex-server/coverage/
+forex-server/e2e/node_modules/
+
+# Environment files
+forex-client/.env
+forex-client/.env.*
+!forex-client/.env.example
+forex-server/.env
+forex-server/.env.*
+!forex-server/.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
