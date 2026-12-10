@@ -1,4 +1,3 @@
-// Define the exact shape of your data once
 export interface ForexTick {
   symbol: string;
   price: number;
@@ -13,4 +12,11 @@ export interface Candle {
   high: number;
   low: number;
   close: number;
+  volume: number;
+}
+
+
+// Client -> Server
+export interface JoinRoomPayload {
+  symbol: string; 
 }
