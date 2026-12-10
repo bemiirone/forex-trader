@@ -2,8 +2,8 @@ import { Component, inject, ChangeDetectionStrategy, OnInit, OnDestroy } from '@
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DecimalPipe, DatePipe } from '@angular/common';
-import { selectAllTicks, selectConnectionStatus } from '../../../store/forex/forex.selectors';
-import { joinPair, leavePair } from '../../../store/forex/forex.actions';
+import { selectAllTicks, selectConnectionStatus } from '@store/forex/forex.selectors';
+import { joinPair, leavePair } from '@store/forex/forex.actions';
 
 @Component({
   selector: 'app-ticker-table',
