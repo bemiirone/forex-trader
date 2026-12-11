@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { ForexState, forexAdapter } from './forex.reducer';
+import { ForexState, chartAdapter, forexAdapter } from './forex.reducer';
 
 export const selectForexState = createFeatureSelector<ForexState>('forex');
 
@@ -23,4 +23,21 @@ export const selectConnectionStatus = createSelector(
 export const selectTickBySymbol = (symbol: string) => createSelector(
   selectTickEntities,
   (entities) => entities[symbol]
+);
+
+export const selectChartData = createSelector(
+  selectForexState,
+  (state) => state.chartData
+);
+
+export const selectChartLoading = createSelector(
+  selectForexState,
+  (state) => state.chartLoading
+);
+
+const { selectAll: selectAllCandles } = chartAdapter.getSelectors();
+
+export const selectAllCandlesForChart = createSelector(
+  selectChartData,
+  (chartData) => selectAllCandles(chartData)
 );
