@@ -6,6 +6,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import WebSocket from 'ws';
 import type { ForexTick, JoinRoomPayload } from '@shared/models';
+import { getCandles } from './controllers/candle.controller';
+
 
 
 dotenv.config();
@@ -77,6 +79,10 @@ io.on('connection', (socket) => {
     socket.leave(symbol);
   });
 });
+
+// Routes
+app.get('/api/candles/:symbol', getCandles);
+
 
 // Start Server
 const PORT = process.env.PORT || 3000;

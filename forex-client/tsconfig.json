@@ -14,11 +14,11 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "baseUrl": "./",
     "rootDir": "../",
     "outDir": "./out-tsc",
     "paths": {
-      "@shared/*": ["../shared/src/*"]
+      "@shared/*": ["../shared/src/*"],
+      "@store/*": ["./src/app/store/*"],
     },
   },
   "angularCompilerOptions": {
