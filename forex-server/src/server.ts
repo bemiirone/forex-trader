@@ -7,6 +7,9 @@ import dotenv from 'dotenv';
 import WebSocket from 'ws';
 import type { ForexTick, JoinRoomPayload } from '@shared/models';
 import { getCandles } from './controllers/candle.controller';
+import { connectDB } from './config/database';
+import { processTick } from './workers/candleAggregator';
+
 
 
 
@@ -51,17 +54,19 @@ finnhubWs.on('open', () => {
 });
 
 // Proxy external data to internal Socket.io rooms
-finnhubWs.on('message', (data) => {
+finnhubWs.on('message', async (data) => {
   const parsed = JSON.parse(data.toString());
   if (parsed.type === 'trade' && parsed.data) {
-    parsed.data.forEach((tick: any) => {
+    parsed.data.forEach(async (tick: any) => {
       // Emit to specific room (e.g., 'EUR_USD')
-      const forexTick: ForexTick = {
+      const formattedTick: ForexTick = {
         symbol: tick.s,
         price: tick.p,
         timestamp: tick.t
       };
-      io.to(tick.s).emit('tick', forexTick);
+      await processTick(formattedTick);
+
+      io.to(tick.s).emit('tick', formattedTick);
     });
   }
 });
@@ -83,6 +88,8 @@ io.on('connection', (socket) => {
 // Routes
 app.get('/api/candles/:symbol', getCandles);
 
+// Connect to MongoDB
+connectDB();
 
 // Start Server
 const PORT = process.env.PORT || 3000;
