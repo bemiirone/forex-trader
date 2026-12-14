@@ -10,6 +10,7 @@ import { selectAllCandlesForChart, selectChartLoading, selectTickBySymbol } from
 import { DecimalPipe } from '@angular/common';
 import { joinPair, loadCandles } from '@store/forex/forex.actions';
 import { ForexTick } from '@shared/models';
+import { SymbolFormatPipe } from '../../symbol-format.pipe';
 
 @Component({
   selector: 'app-forex-chart',
@@ -17,7 +18,7 @@ import { ForexTick } from '@shared/models';
   templateUrl: './chart.component.html',
   styleUrl: './chart.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe]
+  imports: [DecimalPipe, SymbolFormatPipe]
 })
 export class ChartComponent implements OnInit, OnDestroy {
   private store = inject(Store);

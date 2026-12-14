@@ -4,11 +4,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { selectAllTicks, selectConnectionStatus } from '@store/forex/forex.selectors';
 import { joinPair, leavePair } from '@store/forex/forex.actions';
+import { SymbolFormatPipe } from '../../symbol-format.pipe';
 
 @Component({
   selector: 'app-ticker-table',
   standalone: true,
-  imports: [DecimalPipe, DatePipe],
+  imports: [DecimalPipe, DatePipe, SymbolFormatPipe],
   templateUrl: './ticker-table.component.html',
   styleUrl: './ticker-table.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

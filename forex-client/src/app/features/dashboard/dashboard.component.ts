@@ -6,13 +6,14 @@ import { Dictionary } from '@ngrx/entity'; // ✅ Import Dictionary from NgRx
 
 import { TickerTableComponent } from './components/ticker-table/ticker-table.component';
 import { ChartComponent } from './components/chart/chart.component';
+import { SymbolFormatPipe } from './symbol-format.pipe';
 import { selectTickEntities } from '@store/forex/forex.selectors';
 import { ForexTick } from '@shared/models';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [TickerTableComponent, ChartComponent, DecimalPipe],
+  imports: [TickerTableComponent, ChartComponent, DecimalPipe, SymbolFormatPipe],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -28,11 +29,7 @@ export class DashboardComponent {
 
   // ✅ Let TypeScript infer the type, but cast the initial value to Dictionary
   protected tickEntities = toSignal(
-    this.store.select(selectTickEntities), 
+    this.store.select(selectTickEntities),
     { initialValue: {} as Dictionary<ForexTick> }
   );
-
-  protected formatSymbol(symbol: string): string {
-    return symbol.replace('OANDA:', '').replace('_', '/');
-  }
 }
