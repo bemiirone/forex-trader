@@ -29,7 +29,7 @@ export class ChartComponent implements OnInit, OnDestroy {
 
   private sub!: Subscription;
 
-  protected selectedSymbol = 'EUR_USD';
+  protected selectedSymbol = 'OANDA:EUR_USD'; // Must match Finnhub format
   protected selectedTimeframe = '1m';
   protected currentTick = toSignal(
     this.store.select(selectTickBySymbol(this.selectedSymbol)),

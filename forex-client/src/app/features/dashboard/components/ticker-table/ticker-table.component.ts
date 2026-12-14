@@ -16,25 +16,20 @@ import { joinPair, leavePair } from '@store/forex/forex.actions';
 export class TickerTableComponent implements OnInit, OnDestroy {
   private store = inject(Store);
 
-  protected readonly WATCHLIST = ['EUR_USD', 'GBP_USD', 'USD_JPY', 'AUD_USD'];
-
-  protected ticks = toSignal(
-    this.store.select(selectAllTicks),
-    { initialValue: [] }
-  );
-
-  protected connectionStatus = toSignal(
-    this.store.select(selectConnectionStatus),
-    { initialValue: 'disconnected' }
-  );
+  // Define the watchlist once
+  private readonly WATCHLIST = ['OANDA:EUR_USD', 'OANDA:GBP_USD', 'OANDA:USD_JPY', 'OANDA:AUD_USD'];
+  protected ticks = toSignal(this.store.select(selectAllTicks), { initialValue: [] });
+  protected connectionStatus = toSignal(this.store.select(selectConnectionStatus), { initialValue: 'disconnected' });
 
   ngOnInit(): void {
+    // Dispatch join only once on init
     this.WATCHLIST.forEach(symbol => {
       this.store.dispatch(joinPair({ symbol }));
     });
   }
 
   ngOnDestroy(): void {
+    // Clean up rooms on destroy
     this.WATCHLIST.forEach(symbol => {
       this.store.dispatch(leavePair({ symbol }));
     });
