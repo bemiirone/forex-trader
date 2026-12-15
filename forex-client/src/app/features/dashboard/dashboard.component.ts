@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, computed } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
@@ -21,11 +21,7 @@ import { ForexTick } from '@shared/models';
 export class DashboardComponent {
   private store = inject(Store);
 
-  protected readonly watchlistSymbols = [
-    'OANDA:EUR_USD',
-    'OANDA:GBP_USD',
-    'OANDA:USD_JPY'
-  ];
+  protected watchlistSymbols = computed(() => Object.keys(this.tickEntities()));
 
   // ✅ Let TypeScript infer the type, but cast the initial value to Dictionary
   protected tickEntities = toSignal(

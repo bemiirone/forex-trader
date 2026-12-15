@@ -1,5 +1,5 @@
 import {
-  Component, ElementRef, viewChild, OnInit, OnDestroy,
+  Component, ElementRef, viewChild, AfterViewInit, OnDestroy,
   inject, ChangeDetectionStrategy
 } from '@angular/core';
 import { CandlestickData, ColorType, createChart, IChartApi, ISeriesApi, Time } from 'lightweight-charts';
@@ -20,9 +20,9 @@ import { SymbolFormatPipe } from '../../symbol-format.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DecimalPipe, SymbolFormatPipe]
 })
-export class ChartComponent implements OnInit, OnDestroy {
+export class ChartComponent implements AfterViewInit, OnDestroy {
   private store = inject(Store);
-  chartContainer = viewChild<ElementRef>('chartContainer');
+  chartContainer = viewChild.required<ElementRef<HTMLDivElement>>('chartContainer');
 
   private chart!: IChartApi;
   private series!: ISeriesApi<'Candlestick'>;
@@ -37,8 +37,9 @@ export class ChartComponent implements OnInit, OnDestroy {
 
   protected selectedTimeframe = toSignal(
     this.store.select(selectSelectedTimeframe),
-    { initialValue: '1m'
-  });
+    {
+      initialValue: '1m'
+    });
   protected currentTick = toSignal(
     this.store.select(selectTickBySymbol(this.selectedSymbol())),
     { initialValue: null }
@@ -53,8 +54,8 @@ export class ChartComponent implements OnInit, OnDestroy {
     { initialValue: false }
   );
 
-  ngOnInit(): void {
-    const el = this.chartContainer()!.nativeElement;
+  ngAfterViewInit(): void {
+    const el = this.chartContainer().nativeElement;
 
     this.chart = createChart(el, {
       layout: {
@@ -139,6 +140,8 @@ export class ChartComponent implements OnInit, OnDestroy {
 
     this.series.update(this.lastCandle);
   }
+
+  protected readonly timeframes = ['1m', '5m', '15m', '1h', '4h', '1d'];
 
   protected changeTimeframe(timeframe: string): void {
     this.store.dispatch(selectChartTimeframe({ timeframe }));

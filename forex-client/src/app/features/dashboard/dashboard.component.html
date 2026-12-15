@@ -29,7 +29,7 @@
     >
       <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Watchlist</h3>
       <ul class="space-y-2">
-        @for (symbol of watchlistSymbols; track symbol) {
+        @for (symbol of watchlistSymbols(); track symbol) {
           <!-- ✅ Read the signal value directly using dictionary lookup -->
           @let tick = tickEntities()[symbol];
 
