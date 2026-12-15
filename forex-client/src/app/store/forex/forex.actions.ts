@@ -31,3 +31,13 @@ export const loadCandlesFailure = createAction(
   '[Forex] Load Candles Failure',
   props<{ error: string }>()
 );
+
+export const selectChartSymbol = createAction(
+  '[Forex] Select Chart Symbol',
+  props<{ symbol: string }>()
+);
+
+export const selectChartTimeframe = createAction(
+  '[Forex] Select Chart Timeframe',
+  props<{ timeframe: string }>()
+);

@@ -6,9 +6,9 @@ import { CandlestickData, ColorType, createChart, IChartApi, ISeriesApi, Time } 
 import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { selectAllCandlesForChart, selectChartLoading, selectTickBySymbol } from '@store/forex/forex.selectors';
+import { selectAllCandlesForChart, selectChartLoading, selectSelectedChartSymbol, selectSelectedTimeframe, selectTickBySymbol } from '@store/forex/forex.selectors';
 import { DecimalPipe } from '@angular/common';
-import { joinPair, loadCandles } from '@store/forex/forex.actions';
+import { joinPair, loadCandles, selectChartSymbol, selectChartTimeframe } from '@store/forex/forex.actions';
 import { ForexTick } from '@shared/models';
 import { SymbolFormatPipe } from '../../symbol-format.pipe';
 
@@ -30,10 +30,17 @@ export class ChartComponent implements OnInit, OnDestroy {
 
   private sub!: Subscription;
 
-  protected selectedSymbol = 'OANDA:EUR_USD'; // Must match Finnhub format
-  protected selectedTimeframe = '1m';
+  protected selectedSymbol = toSignal(
+    this.store.select(selectSelectedChartSymbol),
+    { initialValue: 'OANDA:EUR_USD' }
+  );
+
+  protected selectedTimeframe = toSignal(
+    this.store.select(selectSelectedTimeframe),
+    { initialValue: '1m'
+  });
   protected currentTick = toSignal(
-    this.store.select(selectTickBySymbol(this.selectedSymbol)),
+    this.store.select(selectTickBySymbol(this.selectedSymbol())),
     { initialValue: null }
   );
   protected historicalCandles = toSignal(
@@ -79,7 +86,7 @@ export class ChartComponent implements OnInit, OnDestroy {
 
     this.loadHistoricalData();
 
-    this.sub = this.store.select(selectTickBySymbol(this.selectedSymbol)).subscribe(tick => {
+    this.sub = this.store.select(selectTickBySymbol(this.selectedSymbol())).subscribe(tick => {
       if (tick) {
         this.updateLiveCandle(tick);
       }
@@ -87,10 +94,10 @@ export class ChartComponent implements OnInit, OnDestroy {
   }
 
   private loadHistoricalData(): void {
-    this.store.dispatch(joinPair({ symbol: this.selectedSymbol }));
+    this.store.dispatch(joinPair({ symbol: this.selectedSymbol() }));
     this.store.dispatch(loadCandles({
-      symbol: this.selectedSymbol,
-      timeframe: this.selectedTimeframe,
+      symbol: this.selectedSymbol(),
+      timeframe: this.selectedTimeframe(),
       limit: 100
     }));
 
@@ -134,8 +141,11 @@ export class ChartComponent implements OnInit, OnDestroy {
   }
 
   protected changeTimeframe(timeframe: string): void {
-    this.selectedTimeframe = timeframe;
-    this.loadHistoricalData();
+    this.store.dispatch(selectChartTimeframe({ timeframe }));
+  }
+
+  protected changeSymbol(symbol: string): void {
+    this.store.dispatch(selectChartSymbol({ symbol }));
   }
 
   ngOnDestroy(): void {

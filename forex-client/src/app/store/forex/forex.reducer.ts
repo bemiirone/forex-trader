@@ -17,13 +17,17 @@ export interface ForexState extends EntityState<ForexTick> {
   chartData: EntityState<Candle>;
   chartLoading: boolean;
   chartError: string | null;
+  selectedChartSymbol: string;
+  selectedTimeframe: string;
 }
 
 export const initialState: ForexState = forexAdapter.getInitialState({
   connectionStatus: 'disconnected',
   chartData: chartAdapter.getInitialState(),
   chartLoading: false,
-  chartError: null
+  chartError: null,
+  selectedChartSymbol: 'OANDA:EUR_USD',  // ✅ Default
+  selectedTimeframe: '1m'   
 });
 
 //Reducers
@@ -60,5 +64,15 @@ export const forexReducer = createReducer(
     ...state,
     chartLoading: false,
     chartError: error
+  })),
+
+  on(ForexActions.selectChartSymbol, (state, { symbol }) => ({
+    ...state,
+    selectedChartSymbol: symbol
+  })),
+
+  on(ForexActions.selectChartTimeframe, (state, { timeframe }) => ({
+    ...state,
+    selectedTimeframe: timeframe
   }))
 );

@@ -1,25 +1,18 @@
 import { Request, Response } from 'express';
-import { Candle } from '../models/candle.model';
+import { getAggregatedCandles } from '../utils/historicalAggregator';
 
 export const getCandles = async (req: Request, res: Response) => {
   try {
-    const { symbol } = req.params;
-    const { timeframe = '1m', limit = 100 } = req.query;
+    const symbol = req.params.symbol as string;
+    const timeframe = (req.query.timeframe as string) || '1m';
+    const limit = Number(req.query.limit) || 100;
 
-    // Calculate time range based on timeframe
-    let timeRange = 60 * 1000; // 1 minute in ms
-    if (timeframe === '5m') timeRange = 5 * 60 * 1000;
-    if (timeframe === '1h') timeRange = 60 * 60 * 1000;
-    if (timeframe === '1d') timeRange = 24 * 60 * 60 * 1000;
-
-    const startTime = Date.now() - (timeRange * Number(limit));
-
-    const candles = await Candle.find({
+    // Use the new aggregator utility
+    const candles = await getAggregatedCandles(
       symbol,
-      timestamp: { $gte: startTime }
-    })
-    .sort({ timestamp: 1 })
-    .limit(Number(limit));
+      timeframe as string,
+      limit
+    );
 
     res.json(candles);
   } catch (error) {

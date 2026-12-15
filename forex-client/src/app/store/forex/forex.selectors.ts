@@ -41,3 +41,13 @@ export const selectAllCandlesForChart = createSelector(
   selectChartData,
   (chartData) => selectAllCandles(chartData)
 );
+
+export const selectSelectedChartSymbol = createSelector(
+  selectForexState,
+  (state) => state.selectedChartSymbol
+);
+
+export const selectSelectedTimeframe = createSelector(
+  selectForexState,
+  (state) => state.selectedTimeframe
+);

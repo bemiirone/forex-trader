@@ -34,7 +34,8 @@
           @let tick = tickEntities()[symbol];
 
           <li
-            class="p-3 rounded-lg bg-slate-800/30 hover:bg-slate-800 cursor-pointer transition flex justify-between items-center border border-transparent hover:border-slate-700"
+            (click)="selectSymbolForChart(symbol)"
+            class="p-3 rounded-lg bg-slate-800/30 hover:bg-slate-800 cursor-pointer transition flex justify-between items-center border border-transparent hover:border-blue-500/50"
           >
             <span class="font-medium text-slate-200">{{ symbol | symbolFormat }}</span>
 
