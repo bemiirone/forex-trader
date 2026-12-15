@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { DashboardComponent } from './dashboard.component';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import * as ForexActions from '@store/forex/forex.actions';
 import { initialState } from '@store/forex/forex.reducer';
-import { describe, it, beforeEach, expect } from 'vitest';
+import { describe, it, beforeEach, expect, vi } from 'vitest';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -54,5 +55,20 @@ describe('DashboardComponent', () => {
     const entities = (component as any).tickEntities();
     expect(entities['OANDA:EUR_USD']).toEqual(mockTickEntities['OANDA:EUR_USD']);
     expect(entities['OANDA:GBP_USD']).toEqual(mockTickEntities['OANDA:GBP_USD']);
+  });
+
+  it('should select the default chart symbol from the store', () => {
+    const symbol = (component as any).selectedSymbol();
+    expect(symbol).toBe('OANDA:EUR_USD');
+  });
+
+  it('should dispatch selectChartSymbol when selecting a symbol', () => {
+    const dispatchSpy = vi.spyOn(store, 'dispatch');
+
+    (component as any).selectSymbolForChart('OANDA:GBP_USD');
+
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      ForexActions.selectChartSymbol({ symbol: 'OANDA:GBP_USD' })
+    );
   });
 });

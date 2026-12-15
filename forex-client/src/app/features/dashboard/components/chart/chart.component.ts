@@ -6,7 +6,7 @@ import { CandlestickData, ColorType, createChart, IChartApi, ISeriesApi, Time } 
 import { Store } from '@ngrx/store';
 import { Subscription, switchMap } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { selectAllCandlesForChart, selectChartLoading, selectSelectedChartSymbol, selectSelectedTimeframe, selectTickBySymbol } from '@store/forex/forex.selectors';
+import { selectCandlesForSelectedSymbol, selectChartLoading, selectSelectedChartSymbol, selectSelectedTimeframe, selectTickBySymbol } from '@store/forex/forex.selectors';
 import { DecimalPipe } from '@angular/common';
 import { joinPair, loadCandles, selectChartSymbol, selectChartTimeframe } from '@store/forex/forex.actions';
 import { ForexTick } from '@shared/models';
@@ -99,7 +99,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
     });
 
     // Subscribe to candle changes and update chart
-    this.sub = this.store.select(selectAllCandlesForChart).subscribe(candles => {
+    this.sub = this.store.select(selectCandlesForSelectedSymbol).subscribe(candles => {
       if (candles.length > 0) {
         const chartData: CandlestickData<Time>[] = candles.map(candle => ({
           time: (candle.timestamp / 1000) as Time,

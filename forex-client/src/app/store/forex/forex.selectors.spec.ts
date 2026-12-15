@@ -6,7 +6,9 @@ import {
   selectTickBySymbol,
   selectChartData,
   selectChartLoading,
-  selectAllCandlesForChart
+  selectAllCandlesForChart,
+  selectCandlesForSelectedSymbol,
+  selectSelectedChartSymbol
 } from './forex.selectors';
 import { initialState, ForexState, forexAdapter, chartAdapter } from './forex.reducer';
 
@@ -166,6 +168,86 @@ describe('Forex Selectors', () => {
       const result = selectAllCandlesForChart(stateWithCandles);
       expect(result[0].timestamp).toBe(1000);
       expect(result[1].timestamp).toBe(2000);
+    });
+  });
+
+  describe('selectCandlesForSelectedSymbol', () => {
+    it('should return candles only for the selected symbol', () => {
+      const candle1 = { symbol: 'OANDA:EUR_USD', timestamp: 1000, open: 1.08, high: 1.09, low: 1.07, close: 1.085, volume: 100 };
+      const candle2 = { symbol: 'OANDA:GBP_USD', timestamp: 2000, open: 1.27, high: 1.28, low: 1.26, close: 1.275, volume: 50 };
+      const stateWithCandles = {
+        forex: {
+          ...initialState,
+          selectedChartSymbol: 'OANDA:EUR_USD',
+          chartData: chartAdapter.setAll([candle1, candle2], chartAdapter.getInitialState()),
+          chartLoading: false,
+          chartError: null
+        }
+      };
+      const result = selectCandlesForSelectedSymbol.projector(
+        stateWithCandles.forex.chartData,
+        stateWithCandles.forex.selectedChartSymbol
+      );
+      expect(result).toHaveLength(1);
+      expect(result[0].symbol).toBe('OANDA:EUR_USD');
+    });
+
+    it('should sort candles by timestamp ascending', () => {
+      const candle1 = { symbol: 'OANDA:EUR_USD', timestamp: 2000, open: 1.08, high: 1.09, low: 1.07, close: 1.085, volume: 100 };
+      const candle2 = { symbol: 'OANDA:EUR_USD', timestamp: 1000, open: 1.07, high: 1.08, low: 1.06, close: 1.075, volume: 50 };
+      const stateWithCandles = {
+        forex: {
+          ...initialState,
+          selectedChartSymbol: 'OANDA:EUR_USD',
+          chartData: chartAdapter.setAll([candle1, candle2], chartAdapter.getInitialState()),
+          chartLoading: false,
+          chartError: null
+        }
+      };
+      const result = selectCandlesForSelectedSymbol.projector(
+        stateWithCandles.forex.chartData,
+        stateWithCandles.forex.selectedChartSymbol
+      );
+      expect(result[0].timestamp).toBe(1000);
+      expect(result[1].timestamp).toBe(2000);
+    });
+
+    it('should remove duplicate timestamps, keeping the last one', () => {
+      const candle1 = { symbol: 'OANDA:EUR_USD', timestamp: 1000, open: 1.08, high: 1.09, low: 1.07, close: 1.085, volume: 100 };
+      const candle2 = { symbol: 'OANDA:EUR_USD', timestamp: 1000, open: 1.09, high: 1.10, low: 1.08, close: 1.095, volume: 150 };
+      const stateWithCandles = {
+        forex: {
+          ...initialState,
+          selectedChartSymbol: 'OANDA:EUR_USD',
+          chartData: chartAdapter.setAll([candle1, candle2], chartAdapter.getInitialState()),
+          chartLoading: false,
+          chartError: null
+        }
+      };
+      const result = selectCandlesForSelectedSymbol.projector(
+        stateWithCandles.forex.chartData,
+        stateWithCandles.forex.selectedChartSymbol
+      );
+      expect(result).toHaveLength(1);
+      expect(result[0].close).toBe(1.095);
+    });
+
+    it('should return an empty array when no candles match the symbol', () => {
+      const candle = { symbol: 'OANDA:GBP_USD', timestamp: 1000, open: 1.27, high: 1.28, low: 1.26, close: 1.275, volume: 50 };
+      const stateWithCandles = {
+        forex: {
+          ...initialState,
+          selectedChartSymbol: 'OANDA:EUR_USD',
+          chartData: chartAdapter.setAll([candle], chartAdapter.getInitialState()),
+          chartLoading: false,
+          chartError: null
+        }
+      };
+      const result = selectCandlesForSelectedSymbol.projector(
+        stateWithCandles.forex.chartData,
+        stateWithCandles.forex.selectedChartSymbol
+      );
+      expect(result).toEqual([]);
     });
   });
 });

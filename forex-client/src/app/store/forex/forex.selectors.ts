@@ -51,3 +51,19 @@ export const selectSelectedTimeframe = createSelector(
   selectForexState,
   (state) => state.selectedTimeframe
 );
+
+export const selectCandlesForSelectedSymbol = createSelector(
+  selectChartData,
+  selectSelectedChartSymbol,
+  (chartData, symbol) => {
+    const candles = selectAllCandles(chartData).filter(c => c.symbol === symbol);
+    // Sort by timestamp ascending
+    candles.sort((a, b) => a.timestamp - b.timestamp);
+    // Deduplicate by timestamp: keep last candle per unique timestamp
+    const uniqueByTime = new Map<number, typeof candles[0]>();
+    for (const candle of candles) {
+      uniqueByTime.set(candle.timestamp, candle);
+    }
+    return Array.from(uniqueByTime.values());
+  }
+);
