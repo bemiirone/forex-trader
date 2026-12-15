@@ -10,13 +10,14 @@ describe('DashboardComponent', () => {
 
   const mockTickEntities = {
     'OANDA:EUR_USD': { symbol: 'OANDA:EUR_USD', price: 1.0850, timestamp: 1000 },
-    'OANDA:GBP_USD': { symbol: 'OANDA:GBP_USD', price: 1.2700, timestamp: 2000 }
+    'OANDA:GBP_USD': { symbol: 'OANDA:GBP_USD', price: 1.2700, timestamp: 2000 },
+    'OANDA:USD_JPY': { symbol: 'OANDA:USD_JPY', price: 149.50, timestamp: 3000 }
   };
 
   const defaultState = {
     forex: {
       ...initialState,
-      ids: ['OANDA:EUR_USD', 'OANDA:GBP_USD'],
+      ids: ['OANDA:EUR_USD', 'OANDA:GBP_USD', 'OANDA:USD_JPY'],
       entities: mockTickEntities,
       connectionStatus: 'connected' as const,
       chartData: { ids: [], entities: {} },
@@ -42,7 +43,7 @@ describe('DashboardComponent', () => {
   });
 
   it('should have the default watchlist symbols', () => {
-    expect((component as any).watchlistSymbols).toEqual([
+    expect((component as any).watchlistSymbols()).toEqual([
       'OANDA:EUR_USD',
       'OANDA:GBP_USD',
       'OANDA:USD_JPY'

@@ -1,10 +1,10 @@
 import {
   Component, ElementRef, viewChild, AfterViewInit, OnDestroy,
-  inject, ChangeDetectionStrategy
+  inject, ChangeDetectionStrategy, effect
 } from '@angular/core';
 import { CandlestickData, ColorType, createChart, IChartApi, ISeriesApi, Time } from 'lightweight-charts';
 import { Store } from '@ngrx/store';
-import { Subscription } from 'rxjs';
+import { Subscription, switchMap } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { selectAllCandlesForChart, selectChartLoading, selectSelectedChartSymbol, selectSelectedTimeframe, selectTickBySymbol } from '@store/forex/forex.selectors';
 import { DecimalPipe } from '@angular/common';
@@ -29,6 +29,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
   private lastCandle: CandlestickData<Time> | null = null;
 
   private sub!: Subscription;
+  private tickSub!: Subscription;
 
   protected selectedSymbol = toSignal(
     this.store.select(selectSelectedChartSymbol),
@@ -37,22 +38,36 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
 
   protected selectedTimeframe = toSignal(
     this.store.select(selectSelectedTimeframe),
-    {
-      initialValue: '1m'
-    });
-  protected currentTick = toSignal(
-    this.store.select(selectTickBySymbol(this.selectedSymbol())),
-    { initialValue: null }
+    { initialValue: '1m' }
   );
-  protected historicalCandles = toSignal(
-    this.store.select(selectAllCandlesForChart),
-    { initialValue: [] }
+
+  // Reactive tick using switchMap to follow symbol changes
+  protected currentTick = toSignal(
+    this.store.select(selectSelectedChartSymbol).pipe(
+      switchMap(symbol => this.store.select(selectTickBySymbol(symbol)))
+    ),
+    { initialValue: null }
   );
 
   protected chartLoading = toSignal(
     this.store.select(selectChartLoading),
     { initialValue: false }
   );
+
+  // Effect: load candles when symbol or timeframe changes
+  constructor() {
+    effect(() => {
+      const symbol = this.selectedSymbol();
+      const timeframe = this.selectedTimeframe();
+
+      // Only dispatch after chart is initialized
+      if (this.series) {
+        this.lastCandle = null;
+        this.store.dispatch(joinPair({ symbol }));
+        this.store.dispatch(loadCandles({ symbol, timeframe, limit: 100 }));
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
     const el = this.chartContainer().nativeElement;
@@ -74,35 +89,17 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
       }
     });
 
-
-
     this.series = this.chart.addCandlestickSeries({
-      upColor: '#10B981',      // Emerald (Tailwind)
-      downColor: '#EF4444',    // Rose (Tailwind)
+      upColor: '#10B981',
+      downColor: '#EF4444',
       borderUpColor: '#10B981',
       borderDownColor: '#EF4444',
       wickUpColor: '#10B981',
       wickDownColor: '#EF4444'
     });
 
-    this.loadHistoricalData();
-
-    this.sub = this.store.select(selectTickBySymbol(this.selectedSymbol())).subscribe(tick => {
-      if (tick) {
-        this.updateLiveCandle(tick);
-      }
-    });
-  }
-
-  private loadHistoricalData(): void {
-    this.store.dispatch(joinPair({ symbol: this.selectedSymbol() }));
-    this.store.dispatch(loadCandles({
-      symbol: this.selectedSymbol(),
-      timeframe: this.selectedTimeframe(),
-      limit: 100
-    }));
-
-    this.store.select(selectAllCandlesForChart).subscribe(candles => {
+    // Subscribe to candle changes and update chart
+    this.sub = this.store.select(selectAllCandlesForChart).subscribe(candles => {
       if (candles.length > 0) {
         const chartData: CandlestickData<Time>[] = candles.map(candle => ({
           time: (candle.timestamp / 1000) as Time,
@@ -113,6 +110,15 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
         }));
         this.series.setData(chartData);
         this.lastCandle = chartData[chartData.length - 1] ?? null;
+      }
+    });
+
+    // Reactive live tick subscription using switchMap
+    this.tickSub = this.store.select(selectSelectedChartSymbol).pipe(
+      switchMap(symbol => this.store.select(selectTickBySymbol(symbol)))
+    ).subscribe(tick => {
+      if (tick) {
+        this.updateLiveCandle(tick);
       }
     });
   }
@@ -153,6 +159,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.tickSub?.unsubscribe();
     this.chart?.remove();
   }
 }

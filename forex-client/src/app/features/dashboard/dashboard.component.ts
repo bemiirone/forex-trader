@@ -32,8 +32,4 @@ export class DashboardComponent {
   protected selectSymbolForChart(symbol: string): void {
     this.store.dispatch(selectChartSymbol({ symbol }));
   }
-
-  protected selectedTimeframeForChart(timeframe: string): void {
-    this.store.dispatch(selectChartTimeframe({ timeframe }));
-  }
 }
