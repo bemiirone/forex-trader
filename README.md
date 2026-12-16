@@ -11,8 +11,6 @@ Forex Trader is a real-time foreign-exchange dashboard. It streams market ticks 
 - Lightweight Charts candlestick visualization.
 - Shared TypeScript models for ticks, candles, and room-join payloads.
 
-The server's upstream Finnhub subscription is currently configured for EUR/USD, GBP/USD, and USD/JPY. The seed script generates sample historical candles for local/demo data; it does not fetch historical prices from Finnhub.
-
 ## Data Flow
 
 ```mermaid
