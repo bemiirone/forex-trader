@@ -42,13 +42,15 @@
             </td>
             <td class="px-6 py-4 text-right">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                    [class.bg-emerald-900/30]="tick.direction === 'up'"
-                    [class.text-emerald-400]="tick.direction === 'up'"
-                    [class.bg-rose-900/30]="tick.direction === 'down'"
-                    [class.text-rose-400]="tick.direction === 'down'">
-                @if (tick.direction === 'up') { ▲ }
-                @else if (tick.direction === 'down') { ▼ }
-                @else { - }
+                    [class.bg-emerald-900/30]="tick.previousPrice && tick.price >= tick.previousPrice"
+                    [class.text-emerald-400]="tick.previousPrice && tick.price >= tick.previousPrice"
+                    [class.bg-rose-900/30]="tick.previousPrice && tick.price < tick.previousPrice"
+                    [class.text-rose-400]="tick.previousPrice && tick.price < tick.previousPrice">
+                @if (tick.previousPrice != null) {
+                  {{ ((tick.price - tick.previousPrice) / tick.previousPrice * 100) | number:'1.2-2' }}%
+                } @else {
+                  -
+                }
               </span>
             </td>
             <td class="px-6 py-4 text-right text-slate-500 font-mono text-xs">

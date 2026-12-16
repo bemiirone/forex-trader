@@ -2,6 +2,7 @@ export interface ForexTick {
   symbol: string;
   price: number;
   timestamp: number;
+  previousPrice?: number;
   direction?: 'up' | 'down';
 }
 

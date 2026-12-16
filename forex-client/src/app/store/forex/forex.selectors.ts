@@ -72,3 +72,12 @@ export const selectWatchlistSymbols = createSelector(
   selectTickEntities,
   (entities) => entities ? Object.keys(entities).sort() : []
 );
+
+export const selectTickChange = (symbol: string) => createSelector(
+  selectTickEntities,
+  (entities) => {
+    const tick = entities?.[symbol];
+    if (!tick || tick.previousPrice == null) return null;
+    return ((tick.price - tick.previousPrice) / tick.previousPrice) * 100;
+  }
+);

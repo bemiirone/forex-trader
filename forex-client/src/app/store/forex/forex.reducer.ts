@@ -35,7 +35,11 @@ export const forexReducer = createReducer(
   initialState,
 
   on(ForexActions.tickReceived, (state, { tick }) => {
-    return forexAdapter.upsertOne(tick, {
+    const existingTick = state.entities[tick.symbol];
+    const tickWithPrevious = existingTick
+      ? { ...tick, previousPrice: existingTick.price }
+      : tick;
+    return forexAdapter.upsertOne(tickWithPrevious, {
       ...state,
       connectionStatus: 'connected'
     });
