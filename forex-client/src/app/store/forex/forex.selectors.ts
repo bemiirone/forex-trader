@@ -67,3 +67,8 @@ export const selectCandlesForSelectedSymbol = createSelector(
     return Array.from(uniqueByTime.values());
   }
 );
+
+export const selectWatchlistSymbols = createSelector(
+  selectTickEntities,
+  (entities) => entities ? Object.keys(entities).sort() : []
+);

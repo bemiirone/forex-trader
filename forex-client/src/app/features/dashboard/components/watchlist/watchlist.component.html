@@ -4,28 +4,12 @@
   <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Watchlist</h3>
   <ul class="space-y-2">
     @for (symbol of symbols(); track trackBySymbol($index, symbol)) {
-      @let tick = tickEntities()[symbol];
-
-      <li
-        (click)="onSelect(symbol)"
-        class="p-3 rounded-lg bg-slate-800/30 hover:bg-slate-800 cursor-pointer transition flex justify-between items-center border border-transparent hover:border-blue-500/50"
-        [class.border-blue-500/50]="symbol === selectedSymbol()"
-      >
-        <span class="font-medium text-slate-200">{{ symbol | symbolFormat }}</span>
-
-        @if (tick) {
-          <span
-            class="font-mono text-sm font-semibold"
-            [class.text-emerald-400]="tick.direction === 'up'"
-            [class.text-rose-500]="tick.direction === 'down'"
-            [class.text-slate-300]="!tick.direction"
-          >
-            {{ tick.price | number: '1.5-5' }}
-          </span>
-        } @else {
-          <span class="font-mono text-sm text-slate-600">--.-----</span>
-        }
-      </li>
+      <app-watchlist-item
+        [symbol]="symbol"
+        [tick]="tickEntities()[symbol] ?? null"
+        [isSelected]="symbol === selectedSymbol()"
+        (symbolSelected)="onSelect($event)"
+      />
     }
   </ul>
 </aside>

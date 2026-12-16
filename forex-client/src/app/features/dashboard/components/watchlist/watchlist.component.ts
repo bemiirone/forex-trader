@@ -4,15 +4,14 @@ import {
   input,
   output
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { Dictionary } from '@ngrx/entity';
 import { ForexTick } from '@shared/models';
-import { SymbolFormatPipe } from '../../symbol-format.pipe';
+import { WatchlistItemComponent } from './watchlist-item.component';
 
 @Component({
   selector: 'app-watchlist',
   standalone: true,
-  imports: [DecimalPipe, SymbolFormatPipe],
+  imports: [WatchlistItemComponent],
   templateUrl: './watchlist.component.html',
   styleUrl: './watchlist.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

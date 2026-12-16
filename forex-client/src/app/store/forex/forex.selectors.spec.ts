@@ -8,7 +8,8 @@ import {
   selectChartLoading,
   selectAllCandlesForChart,
   selectCandlesForSelectedSymbol,
-  selectSelectedChartSymbol
+  selectSelectedChartSymbol,
+  selectWatchlistSymbols
 } from './forex.selectors';
 import { initialState, ForexState, forexAdapter, chartAdapter } from './forex.reducer';
 
@@ -248,6 +249,27 @@ describe('Forex Selectors', () => {
         stateWithCandles.forex.selectedChartSymbol
       );
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('selectWatchlistSymbols', () => {
+    it('should return sorted symbol keys', () => {
+      const result = selectWatchlistSymbols.projector(mockState.entities);
+      expect(result).toEqual(['OANDA:EUR_USD', 'OANDA:GBP_USD']);
+    });
+
+    it('should return an empty array when no ticks exist', () => {
+      const result = selectWatchlistSymbols.projector({});
+      expect(result).toEqual([]);
+    });
+
+    it('should return sorted keys regardless of insertion order', () => {
+      const entities = {
+        'OANDA:USD_JPY': { symbol: 'OANDA:USD_JPY', price: 149.50, timestamp: 3000 },
+        'OANDA:AUD_USD': { symbol: 'OANDA:AUD_USD', price: 0.6500, timestamp: 4000 }
+      };
+      const result = selectWatchlistSymbols.projector(entities);
+      expect(result).toEqual(['OANDA:AUD_USD', 'OANDA:USD_JPY']);
     });
   });
 });
