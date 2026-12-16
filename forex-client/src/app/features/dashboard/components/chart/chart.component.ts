@@ -27,6 +27,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
   private chart!: IChartApi;
   private series!: ISeriesApi<'Candlestick'>;
   private lastCandle: CandlestickData<Time> | null = null;
+  private oldestCandleTime: Time | null = null;
 
   private sub!: Subscription;
   private tickSub!: Subscription;
@@ -63,6 +64,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
       // Only dispatch after chart is initialized
       if (this.series) {
         this.lastCandle = null;
+        this.oldestCandleTime = null;
         this.store.dispatch(joinPair({ symbol }));
         this.store.dispatch(loadCandles({ symbol, timeframe, limit: 100 }));
       }
@@ -110,6 +112,7 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
         }));
         this.series.setData(chartData);
         this.lastCandle = chartData[chartData.length - 1] ?? null;
+        this.oldestCandleTime = chartData[0]?.time ?? null;
       }
     });
 
@@ -125,6 +128,11 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
 
   private updateLiveCandle(tick: ForexTick): void {
     const currentTime = Math.floor(tick.timestamp / 1000) as Time;
+
+    // Skip stale ticks that are older than the oldest candle in the series
+    if (this.oldestCandleTime !== null && (currentTime as number) < (this.oldestCandleTime as number)) {
+      return;
+    }
 
     if (this.lastCandle && this.lastCandle.time === currentTime) {
       this.lastCandle = {
