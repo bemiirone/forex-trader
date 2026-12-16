@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: '',
     component: DashboardComponent,
-    title: 'AngularFX - Live Forex Dashboard'
+    title: 'NsForex - Live Forex Dashboard'
   },
   {
     // Wildcard route - redirect anything unknown to home
