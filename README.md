@@ -42,3 +42,7 @@ Live messages are normalized to the shared `ForexTick` shape. The server updates
 - `forex-client/` — Angular application and client-side state management
 - `forex-server/` — API, market-data connection, Socket.IO transport, and candle persistence
 - `shared/` — TypeScript models shared by client and server
+
+## Screenshots
+
+![ForexTrader Dashboard](assets/NsForex-Live.png)
