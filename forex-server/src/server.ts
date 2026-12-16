@@ -52,7 +52,12 @@ finnhubWs.on('open', () => {
   console.log('📡 Subscribing to symbols...');
   
   // MUST use OANDA: prefix for Forex on Finnhub
-  const symbols = ['OANDA:EUR_USD', 'OANDA:GBP_USD', 'OANDA:USD_JPY'];
+  const symbols = [
+    'OANDA:EUR_USD', 'OANDA:GBP_USD', 'OANDA:USD_JPY',
+    'OANDA:AUD_USD', 'OANDA:NZD_USD', 'OANDA:USD_CAD',
+    'OANDA:USD_CHF', 'OANDA:EUR_GBP', 'OANDA:EUR_JPY',
+    'OANDA:GBP_JPY'
+  ];
   symbols.forEach(sym => {
     finnhubWs.send(JSON.stringify({ type: 'subscribe', symbol: sym }));
     console.log(`   -> Subscribed to ${sym}`);

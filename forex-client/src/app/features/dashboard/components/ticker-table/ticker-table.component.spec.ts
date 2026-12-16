@@ -3,6 +3,7 @@ import { TickerTableComponent } from './ticker-table.component';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as ForexActions from '@store/forex/forex.actions';
 import { initialState } from '@store/forex/forex.reducer';
+import { WATCHLIST_SYMBOLS } from '../../../../core/config/watchlist.config';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 
 describe('TickerTableComponent', () => {
@@ -49,19 +50,12 @@ describe('TickerTableComponent', () => {
     const dispatchSpy = vi.spyOn(store, 'dispatch');
     component.ngOnInit();
 
-    expect(dispatchSpy).toHaveBeenCalledTimes(4);
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      ForexActions.joinPair({ symbol: 'OANDA:EUR_USD' })
-    );
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      ForexActions.joinPair({ symbol: 'OANDA:GBP_USD' })
-    );
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      ForexActions.joinPair({ symbol: 'OANDA:USD_JPY' })
-    );
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      ForexActions.joinPair({ symbol: 'OANDA:AUD_USD' })
-    );
+    expect(dispatchSpy).toHaveBeenCalledTimes(WATCHLIST_SYMBOLS.length);
+    WATCHLIST_SYMBOLS.forEach(symbol => {
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ForexActions.joinPair({ symbol })
+      );
+    });
   });
 
   it('should dispatch leavePair for each watchlist symbol on destroy', () => {
@@ -69,13 +63,12 @@ describe('TickerTableComponent', () => {
 
     component.ngOnDestroy();
 
-    expect(dispatchSpy).toHaveBeenCalledTimes(4);
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      ForexActions.leavePair({ symbol: 'OANDA:EUR_USD' })
-    );
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      ForexActions.leavePair({ symbol: 'OANDA:AUD_USD' })
-    );
+    expect(dispatchSpy).toHaveBeenCalledTimes(WATCHLIST_SYMBOLS.length);
+    WATCHLIST_SYMBOLS.forEach(symbol => {
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        ForexActions.leavePair({ symbol })
+      );
+    });
   });
 
   it('should select ticks from the store', () => {
